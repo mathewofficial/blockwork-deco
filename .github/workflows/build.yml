@@ -1,0 +1,27 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack source
+        run: |
+          mkdir out
+          unzip -o blockwork_deco_fabric_1.20.1.zip -d out
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+      - name: Build
+        working-directory: out
+        run: gradle build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blockwork-deco-fabric-1.20.1
+          path: |
+            out/build/libs/*.jar
+            !out/build/libs/*-sources.jar
